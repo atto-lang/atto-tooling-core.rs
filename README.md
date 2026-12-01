@@ -23,3 +23,7 @@ Run the tests with `cargo test --locked`.
 ## Current scope
 
 This crate provides coordinate conversion for editor adapters. Diagnostic schemas and cross-tool queries are future work.
+
+## Input limits
+
+Standard input is limited to 1 MiB.

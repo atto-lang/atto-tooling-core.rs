@@ -1,9 +1,24 @@
 /// Resolve a byte offset in an original UTF-8 buffer using LSP-style coordinates.
 pub fn position(source: &str, offset: usize) -> Option<(usize, usize)> {
     let prefix = source.get(..offset)?;
-    let line = prefix.bytes().filter(|&b| b == b'\n').count();
-    let column = prefix.rsplit('\n').next()?.encode_utf16().count();
-    Some((line, column))
+    let prefix = if source.as_bytes().get(offset) == Some(&b'\n') {
+        prefix.strip_suffix('\r').unwrap_or(prefix)
+    } else {
+        prefix
+    };
+    let mut line = 0;
+    let mut start = 0;
+    let mut previous_cr = false;
+    for (index, byte) in prefix.bytes().enumerate() {
+        if byte == b'\r' || byte == b'\n' {
+            if byte == b'\r' || !previous_cr {
+                line += 1;
+            }
+            start = index + 1;
+        }
+        previous_cr = byte == b'\r';
+    }
+    Some((line, prefix[start..].encode_utf16().count()))
 }
 #[cfg(test)]
 mod tests {
